@@ -6,6 +6,9 @@ plugins {
 // Set by the GitHub workflow so every release has a higher version than the last.
 val buildNumber = System.getenv("BUILD_NUMBER")?.toIntOrNull() ?: 0
 
+// The permanent release key. Set by the GitHub workflow from repository secrets.
+val releaseKeystore = System.getenv("SIGNING_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.remotealarm"
     // Compile against a current SDK (needed by the AndroidX libraries), but target Android 10.
@@ -19,12 +22,23 @@ android {
         versionName = "1.0.$buildNumber"
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storeType = "PKCS12"
+                storePassword = System.getenv("SIGNING_PASSWORD")
+                keyAlias = "remote-alarm"
+                keyPassword = System.getenv("SIGNING_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key so `assembleRelease` gives an installable APK for sideloading.
-            // Swap in your own signingConfig before publishing anywhere.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key (local builds) use the debug key, so the APK is still installable.
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 

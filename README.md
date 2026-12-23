@@ -243,8 +243,15 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties   # or set ANDROID_HOME
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`./gradlew assembleRelease` also works; it is signed with the debug key for sideloading. Use your own
-signing key before sharing it.
+`./gradlew assembleRelease` also works; local builds are signed with your debug key, so they can't be installed
+over a GitHub release (or the other way round) without uninstalling first.
+
+### Signing key
+
+GitHub releases are signed with one permanent key, so each new version installs over the last. It is stored in two
+repository secrets (Settings → Secrets and variables → Actions): `SIGNING_KEYSTORE_BASE64` (a PKCS12 keystore,
+base64-encoded, key alias `remote-alarm`) and `SIGNING_PASSWORD`. Builds on `main` fail without them. Keep a backup of
+the keystore and password: if they are lost, everyone has to uninstall the app before installing a new version.
 
 ### First run on the phone
 

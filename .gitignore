@@ -8,3 +8,6 @@ local.properties
 .idea/
 *.iml
 *.zip
+*.p12
+*.jks
+*.keystore

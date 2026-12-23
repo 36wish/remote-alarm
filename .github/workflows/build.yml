@@ -27,8 +27,26 @@ jobs:
       # The ubuntu-latest runner already has the Android SDK (ANDROID_HOME is set).
       - uses: gradle/actions/setup-gradle@v4
 
+      # Every release must be signed with the same key, or phones refuse to update the app.
+      - name: Load signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            echo "::error::Add the SIGNING_KEYSTORE_BASE64 and SIGNING_PASSWORD repository secrets, then re-run this job."
+            exit 1
+          else
+            echo "::warning::Signing secrets are missing, so this test build uses a debug key."
+          fi
+
       - name: Build release APK
         id: build
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
