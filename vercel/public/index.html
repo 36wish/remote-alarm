@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Remote Alarm</title>
+<style>
+  :root { font-family: system-ui, sans-serif; --accent: #3b6fd8; }
+  body { max-width: 560px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
+  h1 { font-size: 1.4rem; }
+  fieldset { border: 1px solid #8884; border-radius: 10px; margin: 1rem 0; padding: 1rem; }
+  label { display: block; margin: .4rem 0; }
+  input, button, select { font: inherit; padding: .35rem .55rem; }
+  button { cursor: pointer; border-radius: 8px; border: 1px solid #8886; }
+  button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .days label { display: inline-block; margin-right: .5rem; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; align-items: center; gap: .6rem; padding: .6rem 0; border-bottom: 1px solid #8883; }
+  li .time { font-size: 1.6rem; font-variant-numeric: tabular-nums; min-width: 4.5ch; }
+  li .meta { flex: 1; font-size: .9rem; opacity: .8; }
+  li.off .time { opacity: .4; }
+  #msg { min-height: 1.2em; color: #c33; }
+</style>
+</head>
+<body>
+<h1>Remote Alarm</h1>
+
+<fieldset>
+  <legend>Connection</legend>
+  <label>API token <input id="token" type="password" autocomplete="off" size="30"></label>
+  <button id="save">Save and load</button>
+  <small>The token is kept in this browser only.</small>
+</fieldset>
+
+<p id="next"></p>
+<ul id="list"></ul>
+
+<fieldset>
+  <legend>New alarm</legend>
+  <form id="add">
+    <label>Time <input id="time" type="time" required value="07:00"></label>
+    <div class="days" id="days"></div>
+    <label>Date for a one-off alarm (leave empty for the next time it comes round)
+      <input id="date" type="date"></label>
+    <label>Label <input id="label" maxlength="100"></label>
+    <button class="primary" type="submit">Add alarm</button>
+  </form>
+</fieldset>
+<p id="msg" role="status"></p>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+$("days").innerHTML = NAMES.map((n, i) => `<label><input type="checkbox" value="${i + 1}"> ${n}</label>`).join("");
+$("token").value = localStorage.getItem("alarmToken") ?? "";
+
+async function api(method, path, body) {
+  const r = await fetch(path, {
+    method,
+    headers: { "content-type": "application/json", authorization: `Bearer ${$("token").value.trim()}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error ?? `HTTP ${r.status}`);
+  return data;
+}
+
+const pad = (n) => String(n).padStart(2, "0");
+function describe(a) {
+  if (a.days.length === 7) return "Every day";
+  if (a.days.length) return a.days.map((d) => NAMES[d - 1]).join(", ");
+  return a.date ? `Once, ${a.date}` : "Once";
+}
+
+async function load() {
+  $("msg").textContent = "";
+  try {
+    const [{ alarms, timeZone }, nx] = await Promise.all([api("GET", "/api/alarms"), api("GET", "/api/next")]);
+    $("next").textContent = nx.next
+      ? `Next alarm: ${new Date(nx.next.nextRingAt).toLocaleString()} (phone time zone ${timeZone})`
+      : "No alarm is set to ring.";
+    const list = $("list");
+    list.replaceChildren();
+    for (const a of alarms) {
+      const li = document.createElement("li");
+      if (!a.enabled) li.className = "off";
+      li.innerHTML = `<span class="time">${pad(a.hour)}:${pad(a.minute)}</span>
+        <span class="meta"></span>
+        <label><input type="checkbox" ${a.enabled ? "checked" : ""}> On</label>
+        <button>Delete</button>`;
+      li.querySelector(".meta").textContent = [describe(a), a.label].filter(Boolean).join(" · ");
+      li.querySelector("input").onchange = (e) => run(() => api("PATCH", `/api/alarms/${a.id}`, { enabled: e.target.checked }));
+      li.querySelector("button").onclick = () => run(() => api("DELETE", `/api/alarms/${a.id}`));
+      list.append(li);
+    }
+  } catch (e) {
+    $("msg").textContent = e.message;
+  }
+}
+
+async function run(fn) {
+  try { await fn(); } catch (e) { $("msg").textContent = e.message; return; }
+  load();
+}
+
+$("save").onclick = () => { localStorage.setItem("alarmToken", $("token").value.trim()); load(); };
+$("add").onsubmit = (e) => {
+  e.preventDefault();
+  const days = [...document.querySelectorAll("#days input:checked")].map((c) => Number(c.value));
+  run(() => api("POST", "/api/alarms", {
+    time: $("time").value, days, date: days.length ? null : ($("date").value || null), label: $("label").value,
+  }));
+};
+if ($("token").value) load();
+</script>
+<p><small>Changes reach the phone on its next sync (within about 15 minutes, or straight away when the app is opened).</small></p>
+</body>
+</html>

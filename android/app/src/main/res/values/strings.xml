@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Remote Alarm</string>
+    <string name="widget_name">Tomorrow\'s alarm</string>
+    <string name="channel_ringing">Ringing alarm</string>
+    <string name="alarm_ringing">Alarm</string>
+    <string name="snooze">Snooze</string>
+    <string name="snooze_for">Snooze %d min</string>
+    <string name="dismiss">Dismiss</string>
+
+    <string name="every_day">Every day</string>
+    <string name="weekdays">Weekdays</string>
+    <string name="weekends">Weekends</string>
+    <string name="once">Once</string>
+    <string name="once_today">Once, today</string>
+    <string name="once_tomorrow">Once, tomorrow</string>
+    <string name="once_on">Once, %s</string>
+    <string name="in_days">in %1$d d %2$d h</string>
+    <string name="in_hours">in %1$d h %2$d min</string>
+    <string name="in_minutes">in %d min</string>
+
+    <string name="next_alarm">Next alarm %1$s, %2$s</string>
+    <string name="snoozed_until">Snoozed until %s</string>
+    <string name="no_alarm_set">No alarm set</string>
+    <string name="no_alarms">No alarms yet. Tap + to add one.</string>
+    <string name="remote_off">Remote control is off. Add your server in Settings.</string>
+    <string name="sync_error">Last sync failed: %s</string>
+    <string name="synced_at">Synced %s</string>
+    <string name="not_synced_yet">Not synced yet</string>
+    <string name="delete">Delete</string>
+    <string name="delete_alarm_q">Delete the %s alarm?</string>
+    <string name="sync_now">Sync now</string>
+    <string name="settings">Settings</string>
+    <string name="add_alarm">Add alarm</string>
+
+    <string name="new_alarm">New alarm</string>
+    <string name="edit_alarm">Edit alarm</string>
+    <string name="repeat">Repeat (leave all off for a one-off alarm)</string>
+    <string name="label_hint">Label</string>
+    <string name="save">Save</string>
+
+    <string name="server_url">Server address</string>
+    <string name="server_url_hint">https://your-project.vercel.app</string>
+    <string name="token">API token</string>
+    <string name="snooze_minutes">Snooze length (minutes)</string>
+    <string name="test_connection">Test connection</string>
+    <string name="testing">Testing…</string>
+    <string name="test_ok">Connected. %d alarms on the server.</string>
+    <string name="test_bad_token">The server rejected the token.</string>
+    <string name="test_no_storage">The server works but has no storage connected yet (see README).</string>
+    <string name="test_failed">Could not connect: %s</string>
+    <string name="settings_note">Remote changes reach the phone within about 15 minutes, or straight away when you open the app.</string>
+
+    <string name="widget_tomorrow">Tomorrow · %s</string>
+    <string name="widget_none">No alarm tomorrow</string>
+    <string name="widget_none_next">No alarm tomorrow · next %1$s %2$s</string>
+</resources>

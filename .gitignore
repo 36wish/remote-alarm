@@ -1,0 +1,10 @@
+node_modules/
+.vercel/
+.env*
+!.env.example
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.zip
