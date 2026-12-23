@@ -9,6 +9,10 @@ jobs:
   android:
     name: Android APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to publish the release
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
     defaults:
       run:
         working-directory: android
@@ -23,18 +27,36 @@ jobs:
       # The ubuntu-latest runner already has the Android SDK (ANDROID_HOME is set).
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug and release APKs
+      - name: Build release APK
+        id: build
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug assembleRelease
+          ./gradlew --no-daemon assembleRelease
+          out=app/build/outputs/apk/release
+          version=$(jq -er '.elements[0].versionName' "$out/output-metadata.json")
+          mv "$out/app-release.apk" "$out/remote-alarm-$version.apk"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
           name: remote-alarm-apk
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/remote-alarm-*.apk
           if-no-files-found: error
+
+      # Only main publishes; other branches and pull requests just build.
+      - name: Publish GitHub release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          apk="app/build/outputs/apk/release/remote-alarm-$VERSION.apk"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "$apk" --clobber   # re-run of the same build
+          else
+            gh release create "v$VERSION" "$apk" --target "$GITHUB_SHA" --latest \
+              --title "Remote Alarm $VERSION" --generate-notes
+          fi
 
   api:
     name: Vercel API tests

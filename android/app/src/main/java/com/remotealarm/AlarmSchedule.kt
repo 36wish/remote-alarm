@@ -36,16 +36,6 @@ object AlarmSchedule {
     fun next(alarms: List<Alarm>, now: ZonedDateTime = ZonedDateTime.now()): Pair<Alarm, ZonedDateTime>? =
         alarms.mapNotNull { a -> nextOccurrence(a, now)?.let { a to it } }.minByOrNull { it.second }
 
-    /** The first alarm that rings on tomorrow's date, with its time. This is what the widget shows. */
-    fun tomorrows(alarms: List<Alarm>, now: ZonedDateTime = ZonedDateTime.now()): Pair<Alarm, ZonedDateTime>? {
-        val tomorrow = now.toLocalDate().plusDays(1)
-        val startOfTomorrow = tomorrow.atStartOfDay(now.zone)
-        return alarms
-            .mapNotNull { a -> nextOccurrence(a, startOfTomorrow.minusNanos(1))?.let { a to it } }
-            .filter { it.second.toLocalDate() == tomorrow }
-            .minByOrNull { it.second }
-    }
-
     /** For a one-off alarm: today if the time is still ahead, otherwise tomorrow. */
     fun nextDateFor(hour: Int, minute: Int, now: ZonedDateTime = ZonedDateTime.now()): String {
         val today = ZonedDateTime.of(now.toLocalDate(), LocalTime.of(hour, minute), now.zone)

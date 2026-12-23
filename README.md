@@ -6,7 +6,7 @@ An Android alarm clock you can set on the phone or from anywhere through a small
 remote-alarm/
 ├── android/                  Android app (Kotlin, targets Android 10 / API 29, runs on Android 8.0+)
 ├── vercel/                   Vercel API + a simple web page for setting alarms from a browser
-└── .github/workflows/build.yml   Builds the APK and tests the API on every push
+└── .github/workflows/build.yml   Builds and releases the APK, and tests the API
 ```
 
 ## How it works
@@ -27,7 +27,7 @@ remote-alarm/
 | Ringing | `AlarmManager.setAlarmClock` (exact, works in Doze, shows the alarm icon), a foreground service plays the default alarm sound on the alarm audio stream and vibrates, and a full-screen notification shows a ring screen over the lock screen with Snooze / Dismiss. Rings for up to 10 minutes. |
 | Phone storage | SharedPreferences with JSON (a handful of alarms doesn't need a database) |
 | Sync | WorkManager: periodic 15-minute job plus one-off syncs; plain `HttpURLConnection`, no extra libraries |
-| Widget | "Tomorrow · Thursday 07:00 (label)". If tomorrow has no alarm: "No alarm tomorrow · next Sat 09:30". Refreshes after every change and just after midnight. Tap opens the app. |
+| Widget | The next alarm to ring, whichever day it is on: "Next alarm · Today / Tomorrow / Saturday", the time and the label. Shows a pending snooze if that rings first, or "No alarm set". Refreshes after every change and just after midnight. Tap opens the app. |
 | Server | Vercel Node functions (TypeScript, Web `Request`/`Response` handlers), no framework |
 | Server storage | Upstash Redis (Vercel Marketplace; legacy Vercel KV variables also work), one hash of alarms |
 | Auth | One shared secret, sent as `Authorization: Bearer <token>`, compared in constant time |
@@ -154,7 +154,7 @@ Response `200`: `{ "deleted": "<id>" }`. `404` if there is no such alarm. The ph
 
 #### `GET /api/next`
 
-The next alarm to ring, and the first alarm on tomorrow's date (what the phone's widget shows). Response `200`:
+The next alarm to ring, and the first alarm on tomorrow's date. Response `200`:
 
 ```json
 {
@@ -224,10 +224,10 @@ Tips for agents:
 
 ## 3. Build and install the Android app
 
-**Easiest: download it from GitHub.** Every push runs the **Build** workflow (`.github/workflows/build.yml`),
-which builds the APKs and runs the API tests. Open the repo's **Actions** tab → the latest **Build** run →
-**Artifacts** → `remote-alarm-apk`. The zip holds `app-debug.apk` and `app-release.apk`; either one installs
-by sideloading (allow "install unknown apps" for your browser or file manager).
+**Easiest: download it from GitHub.** Open the latest release under **Releases** on the repo's front page and
+download `remote-alarm-<version>.apk`, then sideload it (allow "install unknown apps" for your browser or file
+manager). Every push to `main` runs the **Build** workflow (`.github/workflows/build.yml`), which publishes a
+new release numbered `1.0.<build number>`. Pushes to other branches only build the APK, as a workflow artifact.
 
 To build it yourself you need the Android SDK. The easiest way is Android Studio (it includes the SDK and a JDK).
 
@@ -251,7 +251,7 @@ signing key before sharing it.
 1. Open **Remote Alarm** → ⋮ → **Settings**. Enter the server address (`https://<your-project>.vercel.app`)
    and the token, tap **Test connection**, then **Save**.
 2. Add alarms with **+**. Tap an alarm to edit it, long-press to delete it, use the switch to turn it on or off.
-3. Long-press the home screen → Widgets → **Remote Alarm → Tomorrow's alarm**.
+3. Long-press the home screen → Widgets → **Remote Alarm → Next alarm**.
 4. Recommended: Settings → Apps → Remote Alarm → Battery → **Unrestricted / Don't optimise**. Alarms ring
    either way (setAlarmClock is exempt), but some phones delay background sync otherwise, which slows
    remote changes.

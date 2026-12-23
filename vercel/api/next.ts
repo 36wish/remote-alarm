@@ -3,7 +3,7 @@ import { getStore } from "../lib/store.js";
 import { resolveTimeZone, withNext } from "../lib/alarms.js";
 import { nextOccurrence, tomorrowsAlarm } from "../lib/schedule.js";
 
-/** GET /api/next: the next alarm to ring, and tomorrow's first alarm (what the widget shows). */
+/** GET /api/next: the next alarm to ring, and tomorrow's first alarm. */
 export const GET = handle(async (req) => {
   requireAuth(req);
   const now = Date.now();

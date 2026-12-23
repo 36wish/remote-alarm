@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Remote Alarm</string>
-    <string name="widget_name">Tomorrow\'s alarm</string>
+    <string name="widget_name">Next alarm</string>
     <string name="channel_ringing">Ringing alarm</string>
     <string name="alarm_ringing">Alarm</string>
     <string name="snooze">Snooze</string>
@@ -51,7 +51,8 @@
     <string name="test_failed">Could not connect: %s</string>
     <string name="settings_note">Remote changes reach the phone within about 15 minutes, or straight away when you open the app.</string>
 
-    <string name="widget_tomorrow">Tomorrow · %s</string>
-    <string name="widget_none">No alarm tomorrow</string>
-    <string name="widget_none_next">No alarm tomorrow · next %1$s %2$s</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="widget_next">Next alarm · %s</string>
+    <string name="widget_snoozed">Snoozed · %s</string>
 </resources>

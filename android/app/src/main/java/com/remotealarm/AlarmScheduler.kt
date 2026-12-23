@@ -59,7 +59,7 @@ object AlarmScheduler {
         )
     }
 
-    /** Refreshes the widget just after midnight, when "tomorrow" changes. */
+    /** Refreshes the widget just after midnight, when "Today" and "Tomorrow" change. */
     private fun scheduleMidnightRefresh(context: Context, am: AlarmManager) {
         val at = ZonedDateTime.now().toLocalDate().plusDays(1).atStartOfDay(ZonedDateTime.now().zone)
             .plusMinutes(1).toInstant().toEpochMilli()

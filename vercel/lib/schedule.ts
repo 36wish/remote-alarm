@@ -33,7 +33,7 @@ export function nextDateFor(hour: number, minute: number, now: number, tz: strin
   return formatDate(y, m, d);
 }
 
-/** The earliest alarm that rings on tomorrow's calendar date in `tz` (what the widget shows). */
+/** The earliest alarm that rings on tomorrow's calendar date in `tz`. */
 export function tomorrowsAlarm(alarms: Alarm[], now: number, tz: string) {
   const w = wallClock(now, tz);
   const [y, m, d] = addDays(w.year, w.month, w.day, 1);

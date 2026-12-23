@@ -3,6 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Set by the GitHub workflow so every release has a higher version than the last.
+val buildNumber = System.getenv("BUILD_NUMBER")?.toIntOrNull() ?: 0
+
 android {
     namespace = "com.remotealarm"
     // Compile against a current SDK (needed by the AndroidX libraries), but target Android 10.
@@ -12,8 +15,8 @@ android {
         applicationId = "com.remotealarm"
         minSdk = 26
         targetSdk = 29
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = maxOf(1, buildNumber)
+        versionName = "1.0.$buildNumber"
     }
 
     buildTypes {
