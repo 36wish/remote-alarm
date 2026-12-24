@@ -5,10 +5,13 @@ import android.text.format.DateFormat
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.Space
 import android.widget.TimePicker
+import android.widget.ToggleButton
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.AppCompatToggleButton
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -32,7 +35,6 @@ class EditAlarmActivity : AppCompatActivity() {
 
         val picker = findViewById<TimePicker>(R.id.time_picker)
         val label = findViewById<EditText>(R.id.label)
-        val chips = findViewById<ChipGroup>(R.id.days)
         picker.setIs24HourView(DateFormat.is24HourFormat(this))
 
         val start = existing?.let { LocalTime.of(it.hour, it.minute) } ?: LocalTime.of(7, 0)
@@ -40,17 +42,10 @@ class EditAlarmActivity : AppCompatActivity() {
         picker.minute = start.minute
         label.setText(existing?.label ?: "")
 
-        for (d in 1..7) {
-            chips.addView(Chip(this).apply {
-                id = 1000 + d
-                text = DayOfWeek.of(d).getDisplayName(TextStyle.SHORT, Locale.getDefault())
-                isCheckable = true
-                isChecked = existing?.days?.contains(d) == true
-            })
-        }
+        val dayButtons = addDayButtons(findViewById(R.id.days))
 
         findViewById<Button>(R.id.save).setOnClickListener {
-            val days = (1..7).filter { chips.findViewById<Chip>(1000 + it).isChecked }
+            val days = (1..7).filter { dayButtons.getValue(it).isChecked }
             save(picker.hour, picker.minute, days, label.text.toString().trim())
         }
         findViewById<Button>(R.id.delete).apply {
@@ -61,6 +56,35 @@ class EditAlarmActivity : AppCompatActivity() {
                     done()
                 }
             }
+        }
+    }
+
+    /** One round button per day, Sunday first. Returns them by ISO day number (1 = Monday, 7 = Sunday). */
+    private fun addDayButtons(row: LinearLayout): Map<Int, ToggleButton> {
+        val metrics = resources.displayMetrics
+        // 44dp, or smaller when seven of them wouldn't fit between the 20dp margins.
+        val size = minOf(44 * metrics.density, (metrics.widthPixels - 40 * metrics.density) / 7).toInt()
+        return listOf(7, 1, 2, 3, 4, 5, 6).associateWith { d ->
+            if (row.childCount > 0) row.addView(Space(this), LinearLayout.LayoutParams(0, 0, 1f))
+            val day = DayOfWeek.of(d)
+            val button = AppCompatToggleButton(this).apply {
+                id = 1000 + d
+                textOn = day.getDisplayName(TextStyle.NARROW_STANDALONE, Locale.getDefault())
+                textOff = textOn
+                contentDescription = day.getDisplayName(TextStyle.FULL, Locale.getDefault())
+                setBackgroundResource(R.drawable.day_background)
+                setTextColor(AppCompatResources.getColorStateList(context, R.color.day_text))
+                textSize = 16f
+                minWidth = 0
+                minHeight = 0
+                minimumWidth = 0
+                minimumHeight = 0
+                setPadding(0, 0, 0, 0)
+                stateListAnimator = null
+                isChecked = existing?.days?.contains(d) == true
+            }
+            row.addView(button, LinearLayout.LayoutParams(size, size))
+            button
         }
     }
 

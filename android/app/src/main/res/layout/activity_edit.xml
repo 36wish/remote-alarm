@@ -14,7 +14,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:timePickerMode="spinner" />
+            android:timePickerMode="clock" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -23,11 +23,13 @@
             android:text="@string/repeat"
             android:textAppearance="?attr/textAppearanceLabelLarge" />
 
-        <com.google.android.material.chip.ChipGroup
+        <!-- Filled with one round button per day in EditAlarmActivity. -->
+        <LinearLayout
             android:id="@+id/days"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal" />
 
         <EditText
             android:id="@+id/label"
