@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import org.json.JSONArray
+import org.json.JSONObject
 import java.util.concurrent.CopyOnWriteArraySet
 
 /** Alarms and settings, kept in SharedPreferences. Small enough that a database isn't needed. */
@@ -23,7 +24,7 @@ object AlarmStore {
     /** Called on the main thread whenever alarms change (locally or by a sync). */
     fun addListener(l: () -> Unit) { listeners += l }
     fun removeListener(l: () -> Unit) { listeners -= l }
-    private fun notifyChanged() = main.post { listeners.forEach { it() } }
+    fun notifyChanged() = main.post { listeners.forEach { it() } }
 
     // ---- alarms ----
 
@@ -108,6 +109,43 @@ object AlarmStore {
         }.apply()
         notifyChanged()
     }
+
+    // ---- upcoming alarms ----
+
+    /**
+     * Rings of repeating alarms that were dismissed early: alarm id to the time (epoch ms) to skip.
+     * Kept on the phone only. Any later edit to the alarm changes its updatedAt, which cancels the skip.
+     */
+    fun skips(context: Context): Map<String, Long> {
+        val saved = readObject(context, "skips")
+        return all(context).mapNotNull { a ->
+            saved.optJSONObject(a.id)?.takeIf { it.optLong("updatedAt") == a.updatedAt }?.let { a.id to it.optLong("at") }
+        }.toMap()
+    }
+
+    fun skip(context: Context, alarm: Alarm, at: Long) {
+        synchronized(lock) {
+            val saved = readObject(context, "skips")
+            saved.keys().asSequence().toList()
+                .filter { (saved.optJSONObject(it)?.optLong("at") ?: 0L) < System.currentTimeMillis() }
+                .forEach { saved.remove(it) }
+            saved.put(alarm.id, JSONObject().put("at", at).put("updatedAt", alarm.updatedAt))
+            prefs(context).edit().putString("skips", saved.toString()).apply()
+        }
+        notifyChanged()
+    }
+
+    /** Which upcoming rings have already had their notification: alarm id to a key for that ring. */
+    fun announced(context: Context): Map<String, String> =
+        readObject(context, "announced").let { o -> o.keys().asSequence().associateWith { o.optString(it) } }
+
+    fun setAnnounced(context: Context, keys: Map<String, String>) =
+        prefs(context).edit().putString("announced", JSONObject(keys).toString()).apply()
+
+    private fun readObject(context: Context, key: String): JSONObject =
+        prefs(context).getString(key, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
+
+    // ---- sync status ----
 
     fun lastSync(context: Context): Long = prefs(context).getLong("lastSync", 0L)
     fun lastSyncError(context: Context): String? = prefs(context).getString("lastSyncError", null)

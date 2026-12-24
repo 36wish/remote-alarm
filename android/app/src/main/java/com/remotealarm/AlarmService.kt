@@ -33,6 +33,16 @@ class AlarmService : Service() {
             private set
         var onStopped: (() -> Unit)? = null
 
+        fun createChannel(context: Context) {
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, context.getString(R.string.channel_ringing), NotificationManager.IMPORTANCE_HIGH).apply {
+                    setSound(null, null) // the service plays the sound itself
+                    enableVibration(false)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                },
+            )
+        }
+
         fun dismiss(context: Context) = context.startService(Intent(context, AlarmService::class.java).setAction(ACTION_DISMISS))
         fun snooze(context: Context) = context.startService(Intent(context, AlarmService::class.java).setAction(ACTION_SNOOZE))
     }
@@ -74,6 +84,7 @@ class AlarmService : Service() {
         ringingAlarmId = id
         val alarm = AlarmStore.get(this, id)
         startForeground(NOTIFICATION_ID, buildNotification(alarm))
+        AlarmStore.notifyChanged() // the main screen shows a ringing alarm as on
 
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RemoteAlarm:ringing")
@@ -106,16 +117,6 @@ class AlarmService : Service() {
     }
 
     private fun buildNotification(alarm: Alarm?): Notification {
-        val nm = getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel(CHANNEL_ID) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, getString(R.string.channel_ringing), NotificationManager.IMPORTANCE_HIGH).apply {
-                    setSound(null, null) // the service plays the sound itself
-                    enableVibration(false)
-                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                },
-            )
-        }
         val full = PendingIntent.getActivity(
             this, 10, Intent(this, RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -155,6 +156,7 @@ class AlarmService : Service() {
         stopForeground(true)
         stopSelf()
         onStopped?.invoke()
+        AlarmStore.notifyChanged()
     }
 
     override fun onDestroy() {
@@ -163,6 +165,7 @@ class AlarmService : Service() {
         ringingAlarmId = null
         wakeLock?.let { if (it.isHeld) it.release() }
         onStopped?.invoke()
+        AlarmStore.notifyChanged()
         super.onDestroy()
     }
 }

@@ -25,6 +25,7 @@ remote-alarm/
 | App language | Kotlin, classic Views + Material 3, no Compose (smaller build, fewer moving parts) |
 | SDK levels | `targetSdk 29` (Android 10) as asked, `minSdk 26`, `compileSdk 34` (needed by the AndroidX libraries) |
 | Ringing | `AlarmManager.setAlarmClock` (exact, works in Doze, shows the alarm icon), a foreground service plays the default alarm sound on the alarm audio stream and vibrates, and a full-screen notification shows a ring screen over the lock screen with Snooze / Dismiss. Rings for up to 10 minutes. |
+| Upcoming alarm | A silent pop-up notification 15 minutes before an alarm, with **Dismiss alarm**. That switches a one-off alarm off; a repeating alarm skips just that one ring and stays on. Swiping the notification away changes nothing. |
 | Phone storage | SharedPreferences with JSON (a handful of alarms doesn't need a database) |
 | Sync | WorkManager: periodic 15-minute job plus one-off syncs; plain `HttpURLConnection`, no extra libraries |
 | Widget | The next alarm to ring, whichever day it is on: "Next alarm · Today / Tomorrow / Saturday", the time and the label. Shows a pending snooze if that rings first, or "No alarm set". Refreshes after every change and just after midnight. Tap opens the app. |
@@ -274,4 +275,7 @@ the keystore and password: if they are lost, everyone has to uninstall the app b
   Keep the phone on automatic time.
 - **One-off alarms** switch themselves off after ringing, and that change syncs back to the server.
 - **Snooze** is phone-only (default 10 minutes, set in Settings).
+  A one-off alarm keeps its switch on in the app while it is ringing or snoozed; the API already reports it as off.
+- **Dismissing a repeating alarm early** is also phone-only: `GET /api/next` still lists the skipped ring. Editing
+  the alarm or switching it off and on cancels the skip.
 - **Security:** anyone with the token can change your alarms. Use a long random token and HTTPS only.

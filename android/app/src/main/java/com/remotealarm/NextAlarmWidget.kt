@@ -33,7 +33,7 @@ class NextAlarmWidget : AppWidgetProvider() {
 
         private fun build(context: Context): RemoteViews {
             val now = ZonedDateTime.now()
-            val next = AlarmSchedule.next(AlarmStore.all(context), now)
+            val next = AlarmSchedule.next(context, now)
             val snooze = AlarmStore.snooze(context)
                 ?.let { (id, at) -> AlarmStore.get(context, id) to Instant.ofEpochMilli(at).atZone(now.zone) }
             val views = RemoteViews(context.packageName, R.layout.widget_next_alarm)

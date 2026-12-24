@@ -60,11 +60,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun refresh() {
         val alarms = AlarmStore.all(this)
-        adapter.submit(alarms)
+        val snooze = AlarmStore.snooze(this)
+        // A one-off alarm is stored as off once it rings, but it isn't finished while it's ringing or snoozed.
+        adapter.submit(alarms, setOfNotNull(snooze?.first, AlarmService.ringingAlarmId))
         empty.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
 
-        val next = AlarmSchedule.next(alarms)
-        val snooze = AlarmStore.snooze(this)
+        val next = AlarmSchedule.next(this)
         header.text = when {
             snooze != null -> getString(R.string.snoozed_until, DateUtils.formatDateTime(this, snooze.second, DateUtils.FORMAT_SHOW_TIME))
             next != null -> getString(
@@ -93,6 +94,7 @@ class MainActivity : AppCompatActivity() {
             updated = updated.copy(date = AlarmSchedule.nextDateFor(updated.hour, updated.minute))
         }
         if (!on && AlarmStore.snooze(this)?.first == alarm.id) AlarmStore.setSnooze(this, null, 0)
+        if (!on && AlarmService.ringingAlarmId == alarm.id) AlarmService.dismiss(this)
         AlarmStore.upsert(this, updated)
         AlarmScheduler.reschedule(this)
         SyncScheduler.syncNow(this)
@@ -129,8 +131,12 @@ class AlarmAdapter(
 ) : RecyclerView.Adapter<AlarmAdapter.Holder>() {
     private var items: List<Alarm> = emptyList()
 
-    fun submit(list: List<Alarm>) {
+    private var unfinished: Set<String> = emptySet()
+
+    /** [unfinished] holds the ids of alarms that are ringing or snoozed; they show as on. */
+    fun submit(list: List<Alarm>, unfinished: Set<String>) {
         items = list
+        this.unfinished = unfinished
         notifyDataSetChanged()
     }
 
@@ -149,10 +155,11 @@ class AlarmAdapter(
         val a = items[position]
         val ctx = h.itemView.context
         h.time.text = AlarmSchedule.formatTime(ctx, a.hour, a.minute)
-        h.time.alpha = if (a.enabled) 1f else 0.45f
+        val on = a.enabled || a.id in unfinished
+        h.time.alpha = if (on) 1f else 0.45f
         h.detail.text = listOf(AlarmSchedule.describeDays(ctx, a), a.label).filter { it.isNotBlank() }.joinToString(" · ")
         h.toggle.setOnCheckedChangeListener(null)
-        h.toggle.isChecked = a.enabled
+        h.toggle.isChecked = on
         h.toggle.setOnCheckedChangeListener { _, checked -> onToggle(a, checked) }
         h.itemView.setOnClickListener { onClick(a) }
         h.itemView.setOnLongClickListener { onLongClick(a); true }

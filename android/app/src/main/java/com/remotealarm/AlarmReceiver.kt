@@ -5,14 +5,26 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 
-/** Woken by AlarmManager when an alarm is due. Starts the ringing service. */
+/** Woken by AlarmManager when an alarm is due (starts the ringing service) or coming up soon. */
 class AlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_FIRE = "com.remotealarm.FIRE"
+        const val ACTION_UPCOMING = "com.remotealarm.UPCOMING"
+        const val ACTION_DISMISS_UPCOMING = "com.remotealarm.DISMISS_UPCOMING"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ACTION_FIRE) return
+        when (intent.action) {
+            ACTION_FIRE -> fire(context, intent)
+            ACTION_UPCOMING -> AlarmScheduler.reschedule(context) // also shows the notification
+            ACTION_DISMISS_UPCOMING -> {
+                val id = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID) ?: return
+                UpcomingAlarm.dismiss(context, id, intent.getLongExtra(AlarmScheduler.EXTRA_AT, 0L))
+            }
+        }
+    }
+
+    private fun fire(context: Context, intent: Intent) {
         val id = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
         val snooze = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE, false)
         val alarm = id?.let { AlarmStore.get(context, it) }

@@ -3,6 +3,7 @@ package com.remotealarm
 import android.content.Context
 import android.text.format.DateFormat
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -32,9 +33,23 @@ object AlarmSchedule {
         return null
     }
 
+    /**
+     * Every alarm that will ring, with its next time, soonest first. [skips] (see [AlarmStore.skips]) holds
+     * rings that were dismissed early; those alarms move on to the ring after.
+     */
+    fun upcoming(
+        alarms: List<Alarm>,
+        skips: Map<String, Long>,
+        now: ZonedDateTime = ZonedDateTime.now(),
+    ): List<Pair<Alarm, ZonedDateTime>> = alarms.mapNotNull { a ->
+        val skipped = skips[a.id]?.let { Instant.ofEpochMilli(it).atZone(now.zone) }
+        val after = if (skipped != null && skipped.isAfter(now)) skipped else now
+        nextOccurrence(a, after)?.let { a to it }
+    }.sortedBy { it.second }
+
     /** The soonest alarm to ring, with its time. */
-    fun next(alarms: List<Alarm>, now: ZonedDateTime = ZonedDateTime.now()): Pair<Alarm, ZonedDateTime>? =
-        alarms.mapNotNull { a -> nextOccurrence(a, now)?.let { a to it } }.minByOrNull { it.second }
+    fun next(context: Context, now: ZonedDateTime = ZonedDateTime.now()): Pair<Alarm, ZonedDateTime>? =
+        upcoming(AlarmStore.all(context), AlarmStore.skips(context), now).firstOrNull()
 
     /** For a one-off alarm: today if the time is still ahead, otherwise tomorrow. */
     fun nextDateFor(hour: Int, minute: Int, now: ZonedDateTime = ZonedDateTime.now()): String {
