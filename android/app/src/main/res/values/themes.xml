@@ -2,12 +2,20 @@
 <resources>
     <style name="Theme.RemoteAlarm" parent="Theme.Material3.DayNight">
         <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
     </style>
 
     <style name="Theme.RemoteAlarm.Ring" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
         <item name="android:windowBackground">@color/ring_background</item>
         <item name="android:statusBarColor">@color/ring_background</item>
         <item name="android:navigationBarColor">@color/ring_background</item>
+    </style>
+
+    <!-- The system clock picker takes its hand and selection colour from colorAccent. -->
+    <style name="ThemeOverlay.RemoteAlarm.Clock" parent="">
+        <item name="colorAccent">@color/brand</item>
+        <item name="android:colorAccent">@color/brand</item>
     </style>
 </resources>
