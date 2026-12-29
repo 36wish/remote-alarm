@@ -110,10 +110,13 @@ class EditAlarmActivity : AppCompatActivity() {
     // ---- time picker ----
 
     private fun setUpTimePicker() {
-        val symbols = DateFormatSymbols.getInstance(Locale.getDefault()).amPmStrings
-        am.text = symbols[0]
-        pm.text = symbols[1]
+        // Always capitals: some languages (for example New Zealand English) give "am" and "pm".
+        val locale = Locale.getDefault()
+        val symbols = DateFormatSymbols.getInstance(locale).amPmStrings
+        am.text = symbols[0].uppercase(locale)
+        pm.text = symbols[1].uppercase(locale)
         findViewById<View>(R.id.am_pm).visibility = if (is24Hour) View.GONE else View.VISIBLE
+        fitTimeRow()
         am.setOnClickListener { setPm(false) }
         pm.setOnClickListener { setPm(true) }
 
@@ -159,6 +162,27 @@ class EditAlarmActivity : AppCompatActivity() {
             }
         }
         render()
+    }
+
+    /**
+     * The colon stays in the middle, so each half of the row gets half the width. On a phone too narrow for
+     * a box plus AM/PM in one half, both boxes shrink by the same amount so the colon stays centred.
+     */
+    private fun fitTimeRow() {
+        findViewById<View>(R.id.time_right).addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ ->
+            if (r - l == or - ol) return@addOnLayoutChangeListener
+            val density = resources.displayMetrics.density
+            val amPmWidth = if (is24Hour) 0f else (12 + 48) * density
+            val boxWidth = minOf(96 * density, (r - l) - amPmWidth).toInt().coerceAtLeast((56 * density).toInt())
+            var changed = false
+            for (box in listOf(hourBox, minuteBox)) {
+                if (box.layoutParams.width != boxWidth) {
+                    box.layoutParams = box.layoutParams.apply { width = boxWidth }
+                    changed = true
+                }
+            }
+            if (changed) v.post { v.requestLayout() }
+        }
     }
 
     private fun setPm(on: Boolean) {

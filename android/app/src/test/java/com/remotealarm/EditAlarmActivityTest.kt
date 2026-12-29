@@ -168,4 +168,64 @@ class EditAlarmActivityTest {
         assertEquals("5", controller.get().findViewById<EditText>(R.id.hour_box).text.toString())
         assertEquals(ClockFaceView.Mode.MINUTE, controller.get().findViewById<ClockFaceView>(R.id.clock).mode)
     }
+
+    private fun centreX(v: View): Int {
+        val loc = IntArray(2)
+        v.getLocationInWindow(loc)
+        return loc[0] + v.width / 2
+    }
+
+    private fun assertColonCentred(a: EditAlarmActivity) {
+        val screen = a.window.decorView.width
+        val colon = centreX(a.findViewById(R.id.time_colon))
+        assertTrue("colon at $colon, screen middle ${screen / 2}", kotlin.math.abs(colon - screen / 2) <= 2)
+        assertTrue("colon in line with the clock", kotlin.math.abs(colon - centreX(a.findViewById(R.id.clock))) <= 2)
+    }
+
+    private fun assertAmPmOnScreen(a: EditAlarmActivity) {
+        val loc = IntArray(2)
+        val pm = a.findViewById<View>(R.id.pm)
+        pm.getLocationInWindow(loc)
+        assertTrue("AM/PM fits on screen", loc[0] + pm.width <= a.window.decorView.width)
+        val minute = a.findViewById<View>(R.id.minute_box)
+        val mloc = IntArray(2)
+        minute.getLocationInWindow(mloc)
+        assertTrue("AM/PM doesn't overlap the minute box", mloc[0] + minute.width <= loc[0])
+    }
+
+    @Test
+    fun colonIsInTheMiddleOfTheScreen() {
+        val a = launch().get()
+        assertColonCentred(a)
+        assertAmPmOnScreen(a)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun colonStaysCentredAndAmPmFitsOnASmallScreen() {
+        val a = launch().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertColonCentred(a)
+        assertAmPmOnScreen(a)
+        assertEquals(
+            "both boxes keep the same width",
+            a.findViewById<View>(R.id.hour_box).width,
+            a.findViewById<View>(R.id.minute_box).width,
+        )
+    }
+
+    @Test
+    fun colonIsCentredOnTwentyFourHourPhones() {
+        ShadowSettings.set24HourTimeFormat(true)
+        assertColonCentred(launch().get())
+    }
+
+    @Test
+    @Config(qualifiers = "en-rNZ")
+    fun amPmAreCapitalsInNewZealandEnglish() {
+        assertEquals("NZ", java.util.Locale.getDefault().country)
+        val a = launch().get()
+        assertEquals("AM", a.findViewById<TextView>(R.id.am).text.toString())
+        assertEquals("PM", a.findViewById<TextView>(R.id.pm).text.toString())
+    }
 }
