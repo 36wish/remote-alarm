@@ -38,7 +38,7 @@ class ScreenshotTest {
     private fun capture(activity: Activity, name: String) {
         ShadowLooper.idleMainLooper()
         val root = activity.window.decorView
-        val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.ARGB_8888)
+        val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bmp))
         File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
