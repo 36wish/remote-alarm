@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -9,14 +10,76 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <TimePicker
-            android:id="@+id/time_picker"
+        <!-- Hour and minute: two blue boxes, with the colon and AM/PM outside them. -->
+        <LinearLayout
+            android:id="@+id/time_row"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="94dp"
             android:layout_gravity="center_horizontal"
-            android:headerBackground="@color/brand"
-            android:theme="@style/ThemeOverlay.RemoteAlarm.Clock"
-            android:timePickerMode="clock" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/hour_box"
+                style="@style/TimeBox"
+                android:background="@drawable/time_box_hour"
+                android:contentDescription="@string/set_hour"
+                android:importantForAutofill="no"
+                tools:text="7" />
+
+            <TextView
+                android:id="@+id/time_colon"
+                android:layout_width="24dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:paddingBottom="6dp"
+                android:text=":"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="60sp" />
+
+            <EditText
+                android:id="@+id/minute_box"
+                style="@style/TimeBox"
+                android:background="@drawable/time_box_minute"
+                android:contentDescription="@string/set_minutes"
+                android:importantForAutofill="no"
+                tools:text="00" />
+
+            <LinearLayout
+                android:id="@+id/am_pm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/am"
+                    style="@style/AmPm"
+                    tools:text="AM" />
+
+                <TextView
+                    android:id="@+id/pm"
+                    style="@style/AmPm"
+                    tools:text="PM" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.remotealarm.ClockFaceView
+            android:id="@+id/clock"
+            android:layout_width="224dp"
+            android:layout_height="224dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp" />
+
+        <ImageButton
+            android:id="@+id/input_mode"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/type_time"
+            android:src="@drawable/ic_keyboard" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -42,20 +105,5 @@
             android:importantForAutofill="no"
             android:inputType="textCapSentences"
             android:maxLength="100" />
-
-        <Button
-            android:id="@+id/save"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/save" />
-
-        <Button
-            android:id="@+id/delete"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/delete" />
     </LinearLayout>
 </ScrollView>

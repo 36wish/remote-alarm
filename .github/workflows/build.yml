@@ -43,6 +43,20 @@ jobs:
             echo "::warning::Signing secrets are missing, so this test build uses a debug key."
           fi
 
+      # Unit tests, including the Robolectric screen tests that render screenshots of the app.
+      - name: Run tests
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: android/app/build/screenshots/*.png
+          if-no-files-found: ignore
+
       - name: Build release APK
         id: build
         env:

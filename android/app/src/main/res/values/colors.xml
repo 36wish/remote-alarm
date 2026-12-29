@@ -3,4 +3,12 @@
     <color name="brand">#3B6FD8</color>
     <color name="ring_background">#101826</color>
     <color name="widget_background">#E6101826</color>
+    <!-- Time picker. Night versions in values-night/colors.xml. -->
+    <color name="clock_face">#EEEEEE</color>
+    <color name="clock_text">#1D1B20</color>
+    <color name="clock_text_selected">#E8E5EF</color>
+    <color name="time_box_text">#FFFFFF</color>
+    <color name="time_box_text_off">#DCE5FA</color>
+    <color name="am_pm_on">#1D1B20</color>
+    <color name="am_pm_off">#6F6A74</color>
 </resources>

@@ -1,0 +1,95 @@
+package com.remotealarm
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowSettings
+import java.io.File
+
+/**
+ * Renders the main screens to PNG files in app/build/screenshots, in light and dark, for checking against
+ * the design. CI uploads them as the "screenshots" artifact. These only fail if a screen can't be drawn.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], application = TestApp::class, qualifiers = "w390dp-h844dp-xxhdpi")
+class ScreenshotTest {
+    private val context get() = ApplicationProvider.getApplicationContext<TestApp>()
+    private val out = File(System.getProperty("user.dir"), "build/screenshots").apply { mkdirs() }
+
+    @Before
+    fun data() {
+        context.getSharedPreferences("remote_alarm", 0).edit().clear().commit()
+        ShadowSettings.set24HourTimeFormat(false)
+        AlarmStore.upsert(context, Alarm(id = "work", hour = 6, minute = 45, days = listOf(1, 2, 3, 4, 5), label = "Work"))
+        AlarmStore.upsert(context, Alarm(id = "weekend", hour = 9, minute = 0, days = listOf(6, 7), enabled = false))
+    }
+
+    private fun capture(activity: Activity, name: String) {
+        ShadowLooper.idleMainLooper()
+        val root = activity.window.decorView
+        val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.ARGB_8888)
+        root.draw(Canvas(bmp))
+        File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun shootAll(suffix: String) {
+        val edit = { id: String? ->
+            Intent(context, EditAlarmActivity::class.java).apply { if (id != null) putExtra(EditAlarmActivity.EXTRA_ID, id) }
+        }
+        capture(Robolectric.buildActivity(EditAlarmActivity::class.java, edit(null)).setup().get(), "new-alarm-$suffix")
+        capture(Robolectric.buildActivity(EditAlarmActivity::class.java, edit("work")).setup().get(), "edit-alarm-$suffix")
+        val minutes = Robolectric.buildActivity(EditAlarmActivity::class.java, edit("work")).setup().get()
+        minutes.findViewById<android.view.View>(R.id.minute_box).performClick()
+        capture(minutes, "edit-alarm-minutes-$suffix")
+        val typing = Robolectric.buildActivity(EditAlarmActivity::class.java, edit("work")).setup().get()
+        typing.findViewById<android.view.View>(R.id.input_mode).performClick()
+        capture(typing, "edit-alarm-typing-$suffix")
+        capture(Robolectric.buildActivity(MainActivity::class.java).setup().get(), "main-$suffix")
+        capture(Robolectric.buildActivity(SettingsActivity::class.java).setup().get(), "settings-$suffix")
+        AlarmService::class.java.getDeclaredField("ringingAlarmId").apply { isAccessible = true }.set(null, "work")
+        try {
+            capture(Robolectric.buildActivity(RingActivity::class.java).setup().get(), "ringing-$suffix")
+        } finally {
+            AlarmService::class.java.getDeclaredField("ringingAlarmId").apply { isAccessible = true }.set(null, null)
+        }
+    }
+
+    @Test
+    fun light() = shootAll("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun dark() = shootAll("dark")
+
+    @Test
+    fun twentyFourHour() {
+        ShadowSettings.set24HourTimeFormat(true)
+        capture(
+            Robolectric.buildActivity(
+                EditAlarmActivity::class.java,
+                Intent(context, EditAlarmActivity::class.java).putExtra(EditAlarmActivity.EXTRA_ID, "work"),
+            ).setup().get(),
+            "edit-alarm-24h-light",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallScreen() {
+        capture(
+            Robolectric.buildActivity(EditAlarmActivity::class.java, Intent(context, EditAlarmActivity::class.java)).setup().get(),
+            "new-alarm-small-light",
+        )
+    }
+}
