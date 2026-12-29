@@ -58,6 +58,7 @@ class EditAlarmActivityTest {
         assertEquals("7", a.findViewById<EditText>(R.id.hour_box).text.toString())
         assertEquals("00", a.findViewById<EditText>(R.id.minute_box).text.toString())
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.am_pm).visibility)
+        assertFalse("the label isn't focused on open", a.findViewById<View>(R.id.label).hasFocus())
 
         val menu = RoboMenu(a).also { a.onCreateOptionsMenu(it) }
         assertFalse("no delete on a new alarm", menu.findItem(R.id.action_delete).isVisible)
@@ -128,7 +129,7 @@ class EditAlarmActivityTest {
     fun typingTheTime() {
         val a = launch().get()
         a.findViewById<View>(R.id.input_mode).performClick()
-        assertEquals(View.INVISIBLE, a.findViewById<View>(R.id.clock).visibility)
+        assertEquals(View.GONE, a.findViewById<View>(R.id.clock).visibility)
         a.findViewById<EditText>(R.id.hour_box).setText("11")
         a.findViewById<EditText>(R.id.minute_box).setText("05")
         shadowOf(a).clickMenuItem(R.id.action_save)

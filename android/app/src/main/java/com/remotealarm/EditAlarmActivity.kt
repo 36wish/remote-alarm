@@ -189,7 +189,7 @@ class EditAlarmActivity : AppCompatActivity() {
         am.isSelected = !isPm
         pm.isSelected = isPm
 
-        clock.visibility = if (typing) View.INVISIBLE else View.VISIBLE
+        clock.visibility = if (typing) View.GONE else View.VISIBLE
         clock.hour = hour
         clock.minute = minute
         clock.mode = face
