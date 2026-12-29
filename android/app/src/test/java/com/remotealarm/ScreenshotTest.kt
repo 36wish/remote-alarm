@@ -117,4 +117,30 @@ class ScreenshotTest {
             "edit-alarm-en-nz-dark",
         )
     }
+
+    private fun shootUpdates(suffix: String) {
+        val r = Updater.Release("1.0.99", "remote-alarm-1.0.99.apk", "https://example.test/a.apk", 100)
+        val states = listOf(
+            "up-to-date" to Updater.State.UpToDate("1.0.17"),
+            "available" to Updater.State.Available(r),
+            "downloading" to Updater.State.Downloading(r, 42),
+            "permission" to Updater.State.NeedsPermission(r, File("x.apk")),
+            "failed" to Updater.State.Failed(context.getString(R.string.update_error_network), null),
+        )
+        for ((name, state) in states) {
+            Updater.reset()
+            Updater.show(state)
+            val a = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
+            a.findViewById<android.widget.ScrollView>(R.id.settings_scroll).scrollTo(0, 10_000)
+            capture(a, "settings-update-$name-$suffix")
+        }
+        Updater.reset()
+    }
+
+    @Test
+    fun updatesLight() = shootUpdates("light")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun updatesDark() = shootUpdates("dark")
 }
