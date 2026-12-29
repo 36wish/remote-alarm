@@ -85,16 +85,16 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Config(qualifiers = "en-rNZ-w320dp-h568dp-xhdpi")
     fun smallScreen() {
         capture(
             Robolectric.buildActivity(EditAlarmActivity::class.java, Intent(context, EditAlarmActivity::class.java)).setup().get(),
-            "new-alarm-small-light",
+            "new-alarm-small-en-nz-light",
         )
     }
 
     @Test
-    @Config(qualifiers = "en-rNZ")
+    @Config(qualifiers = "+en-rNZ")
     fun newZealandEnglish() {
         capture(Robolectric.buildActivity(EditAlarmActivity::class.java, Intent(context, EditAlarmActivity::class.java)).setup().get(), "new-alarm-en-nz-light")
         capture(Robolectric.buildActivity(MainActivity::class.java).setup().get(), "main-en-nz-light")
@@ -107,7 +107,7 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "en-rNZ-night")
+    @Config(qualifiers = "+en-rNZ-night")
     fun newZealandEnglishDark() {
         capture(
             Robolectric.buildActivity(
