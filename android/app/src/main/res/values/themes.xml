@@ -13,9 +13,37 @@
         <item name="android:navigationBarColor">@color/ring_background</item>
     </style>
 
-    <!-- The system clock picker takes its hand and selection colour from colorAccent. -->
-    <style name="ThemeOverlay.RemoteAlarm.Clock" parent="">
-        <item name="colorAccent">@color/brand</item>
-        <item name="android:colorAccent">@color/brand</item>
+    <!-- Hour and minute boxes on the New and Edit alarm screens. -->
+    <style name="TimeBox">
+        <item name="android:layout_width">96dp</item>
+        <item name="android:layout_height">94dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:textSize">60sp</item>
+        <item name="android:textColor">@color/time_box_text</item>
+        <item name="android:inputType">number</item>
+        <item name="android:maxLength">2</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:imeOptions">actionNext</item>
+        <item name="android:textCursorDrawable">@null</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="AmPm">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <!-- Ringing screen buttons: corners 8, 28, 8, 28 clockwise from top left. -->
+    <style name="ShapeAppearance.RemoteAlarm.RingButton" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">8dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomRight">8dp</item>
+        <item name="cornerSizeBottomLeft">28dp</item>
     </style>
 </resources>

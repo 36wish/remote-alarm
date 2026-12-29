@@ -37,9 +37,17 @@
 
     <string name="new_alarm">New alarm</string>
     <string name="edit_alarm">Edit alarm</string>
-    <string name="repeat">Repeat (leave all off for a one-off alarm)</string>
+    <string name="repeat">Repeat</string>
     <string name="label_hint">Label</string>
     <string name="save">Save</string>
+    <string name="set_hour">Set hour</string>
+    <string name="set_minutes">Set minutes</string>
+    <string name="type_time">Type the time instead</string>
+    <string name="use_clock">Use the clock instead</string>
+    <string name="clock_hour_description">Clock, hour %d</string>
+    <string name="clock_minute_description">Clock, minute %d</string>
+    <string name="invalid_hour">Hour must be %1$d to %2$d</string>
+    <string name="invalid_minute">Minutes must be 0 to 59</string>
 
     <string name="server_url">Server address</string>
     <string name="server_url_hint">https://your-project.vercel.app</string>
