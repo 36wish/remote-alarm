@@ -85,11 +85,36 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Config(qualifiers = "en-rNZ-w320dp-h568dp-xhdpi")
     fun smallScreen() {
         capture(
             Robolectric.buildActivity(EditAlarmActivity::class.java, Intent(context, EditAlarmActivity::class.java)).setup().get(),
-            "new-alarm-small-light",
+            "new-alarm-small-en-nz-light",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "+en-rNZ")
+    fun newZealandEnglish() {
+        capture(Robolectric.buildActivity(EditAlarmActivity::class.java, Intent(context, EditAlarmActivity::class.java)).setup().get(), "new-alarm-en-nz-light")
+        capture(Robolectric.buildActivity(MainActivity::class.java).setup().get(), "main-en-nz-light")
+        AlarmService::class.java.getDeclaredField("ringingAlarmId").apply { isAccessible = true }.set(null, "work")
+        try {
+            capture(Robolectric.buildActivity(RingActivity::class.java).setup().get(), "ringing-en-nz")
+        } finally {
+            AlarmService::class.java.getDeclaredField("ringingAlarmId").apply { isAccessible = true }.set(null, null)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+en-rNZ-night")
+    fun newZealandEnglishDark() {
+        capture(
+            Robolectric.buildActivity(
+                EditAlarmActivity::class.java,
+                Intent(context, EditAlarmActivity::class.java).putExtra(EditAlarmActivity.EXTRA_ID, "work"),
+            ).setup().get(),
+            "edit-alarm-en-nz-dark",
         )
     }
 }
