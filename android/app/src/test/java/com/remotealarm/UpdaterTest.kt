@@ -62,6 +62,9 @@ class UpdaterTest {
 
     @Before
     fun setUp() {
+        // FileProvider keeps its paths in a static cache, which would still point at an earlier test's folders.
+        androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+            .let { (it.get(null) as MutableMap<*, *>).clear() }
         Updater.reset()
         Updater.runAsync = { it() }
         Updater.verifier = Updater.Verifier { _, _ -> null }
