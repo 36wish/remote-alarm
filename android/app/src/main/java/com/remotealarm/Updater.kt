@@ -77,6 +77,7 @@ object Updater {
         source = GitHubSource
         verifier = Verifier { context, apk -> verify(context, apk) }
         runAsync = { block -> thread(name = "updater") { block() } }
+        shareUri = { context, apk -> FileProvider.getUriForFile(context, "${context.packageName}.updates", apk) }
     }
 
     /** For tests and screenshots: show a given state. */
@@ -193,9 +194,12 @@ object Updater {
     fun unknownSourcesSettingsIntent(context: Context): Intent =
         Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
 
+    /** How the APK is shared with the installer; tests swap it (Robolectric's FileProvider keeps stale paths). */
+    var shareUri: (Context, File) -> Uri = { context, apk -> FileProvider.getUriForFile(context, "${context.packageName}.updates", apk) }
+
     /** Opens Android's installer. The user confirms there. */
     fun installIntent(context: Context, apk: File): Intent {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
+        val uri = shareUri(context, apk)
         return Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
