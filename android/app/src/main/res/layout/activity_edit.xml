@@ -40,16 +40,10 @@
                     tools:text="7" />
             </FrameLayout>
 
-            <TextView
+            <com.remotealarm.ColonView
                 android:id="@+id/time_colon"
                 android:layout_width="24dp"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:paddingBottom="6dp"
-                android:text=":"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="60sp" />
+                android:layout_height="match_parent" />
 
             <LinearLayout
                 android:id="@+id/time_right"

@@ -1,9 +1,11 @@
 package com.remotealarm
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.text.format.DateFormat
+import android.util.TypedValue
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -169,9 +171,10 @@ class EditAlarmActivity : AppCompatActivity() {
      * a box plus AM/PM in one half, both boxes shrink by the same amount so the colon stays centred.
      */
     private fun fitTimeRow() {
+        val density = resources.displayMetrics.density
+        sizeDigits(96 * density)
         findViewById<View>(R.id.time_right).addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ ->
             if (r - l == or - ol) return@addOnLayoutChangeListener
-            val density = resources.displayMetrics.density
             val amPmWidth = if (is24Hour) 0f else (12 + 48) * density
             val boxWidth = minOf(96 * density, (r - l) - amPmWidth).toInt().coerceAtLeast((56 * density).toInt())
             var changed = false
@@ -181,8 +184,46 @@ class EditAlarmActivity : AppCompatActivity() {
                     changed = true
                 }
             }
-            if (changed) v.post { v.requestLayout() }
+            if (changed) {
+                sizeDigits(boxWidth.toFloat())
+                v.post { v.requestLayout() }
+            }
         }
+        // Keep the colon's dots on the middle of the digits whenever the boxes are laid out.
+        findViewById<View>(R.id.time_row).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeColon() }
+    }
+
+    /**
+     * The digits are 60sp, but never bigger than fits the box: with a large font size the box doesn't grow,
+     * so the text would be cut off.
+     */
+    private fun sizeDigits(boxWidthPx: Float) {
+        val metrics = resources.displayMetrics
+        val sp60 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 60f, metrics)
+        val fit = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 60f, metrics) * (boxWidthPx / (96 * metrics.density))
+        val size = minOf(sp60, fit)
+        for (box in listOf(hourBox, minuteBox)) box.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        placeColon()
+    }
+
+    /** Middle of a digit (from its baseline up to the top of the digit), in hourBox's coordinates. */
+    private fun digitMiddleInBox(): Pair<Float, Float> {
+        val bounds = Rect()
+        hourBox.paint.getTextBounds("0123456789", 0, 10, bounds)
+        val baseline = hourBox.baseline.toFloat()
+        return (baseline + (bounds.top + bounds.bottom) / 2f) to (bounds.bottom - bounds.top).toFloat()
+    }
+
+    private fun placeColon() {
+        val colon = findViewById<ColonView>(R.id.time_colon)
+        if (hourBox.height == 0 || hourBox.layout == null) return
+        val (middle, height) = digitMiddleInBox()
+        val boxLoc = IntArray(2)
+        val colonLoc = IntArray(2)
+        hourBox.getLocationInWindow(boxLoc)
+        colon.getLocationInWindow(colonLoc)
+        colon.digitHeight = height
+        colon.centerY = boxLoc[1] - colonLoc[1] + middle
     }
 
     private fun setPm(on: Boolean) {
