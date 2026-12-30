@@ -143,4 +143,31 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "+night")
     fun updatesDark() = shootUpdates("dark")
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun largeTextDark24Hour() {
+        // Like Felix's phone: dark, 24-hour, larger text.
+        ShadowSettings.set24HourTimeFormat(true)
+        org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
+        try {
+            capture(Robolectric.buildActivity(EditAlarmActivity::class.java, Intent(context, EditAlarmActivity::class.java)).setup().get(), "new-alarm-24h-large-text-dark")
+        } finally {
+            org.robolectric.RuntimeEnvironment.setFontScale(1f)
+        }
+    }
+
+    @Test
+    fun largeTextLight() {
+        org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
+        try {
+            val edit = Intent(context, EditAlarmActivity::class.java).putExtra(EditAlarmActivity.EXTRA_ID, "work")
+            capture(Robolectric.buildActivity(EditAlarmActivity::class.java, edit).setup().get(), "edit-alarm-large-text-light")
+            val typing = Robolectric.buildActivity(EditAlarmActivity::class.java, edit).setup().get()
+            typing.findViewById<android.view.View>(R.id.input_mode).performClick()
+            capture(typing, "edit-alarm-typing-large-text-light")
+        } finally {
+            org.robolectric.RuntimeEnvironment.setFontScale(1f)
+        }
+    }
 }

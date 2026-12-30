@@ -228,4 +228,66 @@ class EditAlarmActivityTest {
         assertEquals("AM", a.findViewById<TextView>(R.id.am).text.toString())
         assertEquals("PM", a.findViewById<TextView>(R.id.pm).text.toString())
     }
+
+    // ---- the colon's dots sit on the middle of the digits ----
+
+    private fun windowY(v: View): Int { val l = IntArray(2); v.getLocationInWindow(l); return l[1] }
+
+    private fun assertColonOnDigits(a: EditAlarmActivity, what: String) {
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val box = a.findViewById<EditText>(R.id.hour_box)
+        val colon = a.findViewById<ColonView>(R.id.time_colon)
+        val text = box.text.toString()
+        val bounds = android.graphics.Rect()
+        box.paint.getTextBounds(text, 0, text.length, bounds)
+        val digitsTop = windowY(box) + box.baseline + bounds.top
+        val digitsBottom = windowY(box) + box.baseline + bounds.bottom
+        val digitsMiddle = (digitsTop + digitsBottom) / 2f
+        val dotsMiddle = windowY(colon) + colon.dotsCenterY
+        assertTrue("$what: dots at $dotsMiddle, digits' middle at $digitsMiddle", kotlin.math.abs(dotsMiddle - digitsMiddle) <= 1.5f)
+        val topDot = dotsMiddle - colon.dotSpacing / 2 - colon.dotRadius
+        val bottomDot = dotsMiddle + colon.dotSpacing / 2 + colon.dotRadius
+        assertTrue("$what: dots stay within the digits' height", topDot >= digitsTop && bottomDot <= digitsBottom)
+        // The digits fit inside their box, so nothing is cut off.
+        for (b in listOf(box, a.findViewById<EditText>(R.id.minute_box))) {
+            val t = b.text.toString()
+            assertTrue("$what: '$t' fits the box's width", b.paint.measureText(t) <= b.width)
+            val r = android.graphics.Rect()
+            b.paint.getTextBounds(t, 0, t.length, r)
+            assertTrue("$what: '$t' fits the box's height", b.baseline + r.top >= 0 && b.baseline + r.bottom <= b.height)
+        }
+    }
+
+    @Test
+    fun colonDotsAreCentredOnTheDigits() {
+        assertColonOnDigits(launch().get(), "new, 12-hour")
+        val original = Alarm(hour = 6, minute = 45, days = listOf(1))
+        AlarmStore.upsert(context, original)
+        assertColonOnDigits(launch(original.id).get(), "edit, 12-hour")
+        val typing = launch(original.id).get()
+        typing.findViewById<View>(R.id.input_mode).performClick()
+        assertColonOnDigits(typing, "typing")
+        ShadowSettings.set24HourTimeFormat(true)
+        assertColonOnDigits(launch().get(), "new, 24-hour")
+    }
+
+    @Test
+    fun colonDotsAreCentredWithLargeText() {
+        for (scale in listOf(1.15f, 1.3f, 2.0f)) {
+            org.robolectric.RuntimeEnvironment.setFontScale(scale)
+            assertColonOnDigits(launch().get(), "12-hour at font scale $scale")
+            ShadowSettings.set24HourTimeFormat(true)
+            assertColonOnDigits(launch().get(), "24-hour at font scale $scale")
+            ShadowSettings.set24HourTimeFormat(false)
+        }
+        org.robolectric.RuntimeEnvironment.setFontScale(1f)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun colonDotsAreCentredOnASmallScreenWithLargeText() {
+        org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
+        assertColonOnDigits(launch().get(), "small screen, large text")
+        org.robolectric.RuntimeEnvironment.setFontScale(1f)
+    }
 }
