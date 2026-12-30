@@ -27,6 +27,12 @@ jobs:
       # The ubuntu-latest runner already has the Android SDK (ANDROID_HOME is set).
       - uses: gradle/actions/setup-gradle@v4
 
+      # Robolectric downloads Android framework jars at test time; keep them between runs.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/app/build.gradle.kts') }}
+
       # Every release must be signed with the same key, or phones refuse to update the app.
       - name: Load signing key
         env:
@@ -56,11 +62,6 @@ jobs:
           name: screenshots
           path: android/app/build/screenshots/*.png
           if-no-files-found: ignore
-
-      - name: Print screenshots (temporary)
-        if: always() && github.ref != 'refs/heads/main'
-        run: |
-          tar -czf /tmp/shots.tgz -C app/build/screenshots . && echo "SHOTS-BEGIN" && base64 -w0 /tmp/shots.tgz && echo && echo "SHOTS-END"
 
       - name: Build release APK
         id: build

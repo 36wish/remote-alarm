@@ -247,6 +247,19 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 `./gradlew assembleRelease` also works; local builds are signed with your debug key, so they can't be installed
 over a GitHub release (or the other way round) without uninstalling first.
 
+### Updating from the app
+
+**Settings → Updates → Check for update** reads the newest release on GitHub (no account or token needed; the
+repo is public). If it's newer than the installed version (versions compare as numbers, so 1.0.10 beats 1.0.9),
+**Download and install** fetches the APK with a progress bar. Before Android's installer opens, the app checks
+that the file is this app, is a newer build, and is signed with the same key as the installed app; anything else
+is deleted and not installed. The first time, Android asks you to allow "install unknown apps" for Remote Alarm:
+the app opens that setting, and when you come back it carries on. You confirm the install in Android's own
+prompt. Alarms are re-armed after the update (the app listens for its own package being replaced).
+
+The button arrived in the release after 1.0.17, so install that release by hand once; from then on the app can update itself.
+GitHub allows 60 update checks an hour per network without an account, which is plenty.
+
 ### Signing key
 
 GitHub releases are signed with one permanent key, so each new version installs over the last. It is stored in two
